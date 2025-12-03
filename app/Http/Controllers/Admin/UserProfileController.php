@@ -18,16 +18,11 @@ class UserProfileController extends Controller
     public function show($id)
     {
         $profile = UserProfile::with('user', 'reports')->findOrFail($id);
-        
-        // Ambil user dari relationship profile
         $user = $profile->user;
         
         return view('admin.profiles.show', compact('profile', 'user'));
     }
 
-    /**
-     * Menampilkan detail user yang belum melengkapi profil
-     */
     public function showUser($id)
     {
         $user = User::with('profile')->findOrFail($id);
@@ -38,24 +33,18 @@ class UserProfileController extends Controller
     public function destroy($id)
     {
         $user = User::findOrFail($id);
-        
-        // Hapus photo profile jika ada
         if ($user->profile && $user->profile->photo) {
             \Storage::disk('public')->delete($user->profile->photo);
         }
 
         $user->delete();
-
         return redirect()->route('admin.profiles.index')->with('success', 'User dan profil berhasil dihapus!');
     }
 
-    /**
-     * API untuk Flutter - Cek status kelengkapan profil
-     */
     public function checkProfileStatus(Request $request)
     {
         try {
-            $user = $request->user(); // User yang sedang login
+            $user = $request->user();
             
             if (!$user) {
                 return response()->json([
@@ -82,7 +71,7 @@ class UserProfileController extends Controller
                 $missingFields = $requiredFields;
             }
             
-            $isComplete = $completedFields >= 3; // Minimal 3 field terisi
+            $isComplete = $completedFields >= 3;
             $completionPercentage = ($completedFields / count($requiredFields)) * 100;
             
             return response()->json([

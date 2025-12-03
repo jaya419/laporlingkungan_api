@@ -32,7 +32,6 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        // Buat token langsung setelah registrasi
         $token = $user->createToken('authToken')->plainTextToken;
 
         return response()->json([

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\UserProfile;
+use App\Models\ValidNik;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -13,13 +14,21 @@ class ProfileController extends Controller
 {
     public function completeProfile(Request $request)
     {
-        $user = auth()->user();
-        
+        $user = auth()->user();   
         $existingProfile = UserProfile::where('user_id', $user->id)->first();
         if ($existingProfile) {
             return response()->json([
                 'success' => false,
                 'message' => 'Profil sudah lengkap, tidak dapat diubah lagi.',
+            ], 422);
+        }
+
+        $validNik = ValidNik::where('nik', $request->nik)->first();
+
+        if (!$validNik) {
+            return response()->json([
+                'success' => false,
+                'message' => 'NIK tidak terdaftar atau tidak valid. Silakan hubungi admin.',
             ], 422);
         }
 
@@ -29,6 +38,7 @@ class ProfileController extends Controller
                 'string',
                 'min:10',
                 'max:16',
+                'regex:/^[0-9]+$/',
                 Rule::unique('user_profiles')
             ],
             'full_name' => 'required|string|max:100',
@@ -37,7 +47,9 @@ class ProfileController extends Controller
             'phone_number' => [
                 'required',
                 'string',
+                'min:10',
                 'max:15',
+                'regex:/^[0-9]+$/',
                 Rule::unique('user_profiles')
             ],
             'photo' => 'required|image|max:10048|mimes:jpeg,png,jpg',
@@ -45,10 +57,14 @@ class ProfileController extends Controller
             'nik.required' => 'NIK harus diisi',
             'nik.min' => 'NIK minimal 10 digit',
             'nik.max' => 'NIK maksimal 16 digit',
+            'nik.regex' => 'NIK harus berupa angka',
             'nik.unique' => 'NIK sudah digunakan',
             'full_name.required' => 'Nama lengkap harus diisi',
             'address.required' => 'Alamat harus diisi',
             'phone_number.required' => 'Nomor telepon harus diisi',
+            'phone_number.min' => 'Nomor telepon minimal 10 digit',
+            'phone_number.max' => 'Nomor telepon maksimal 15 digit',
+            'phone_number.regex' => 'Nomor telepon harus berupa angka',
             'phone_number.unique' => 'Nomor telepon sudah digunakan',
             'photo.required' => 'Foto profil harus diisi',
             'photo.image' => 'File harus berupa gambar',
@@ -75,6 +91,7 @@ class ProfileController extends Controller
                 'gender' => $request->gender,
                 'phone_number' => $request->phone_number,
                 'photo' => $path,
+                'verified_nik_name' => $validNik->full_name,
             ]);
 
             return response()->json([
@@ -132,6 +149,7 @@ class ProfileController extends Controller
                 'string',
                 'min:10',
                 'max:16',
+                'regex:/^[0-9]+$/',
                 Rule::unique('user_profiles')->ignore($id)
             ],
             'full_name' => 'required|string|max:255',
@@ -140,7 +158,9 @@ class ProfileController extends Controller
             'phone_number' => [
                 'required',
                 'string',
+                'min:10',
                 'max:15',
+                'regex:/^[0-9]+$/',
                 Rule::unique('user_profiles')->ignore($id)
             ],
             'photo' => 'required|image|mimes:jpeg,png,jpg|max:10048',
@@ -148,8 +168,12 @@ class ProfileController extends Controller
             'nik.required' => 'NIK harus diisi',
             'nik.min' => 'NIK minimal 10 digit',
             'nik.max' => 'NIK maksimal 16 digit',
+            'nik.regex' => 'NIK harus berupa angka',
             'nik.unique' => 'NIK sudah digunakan',
             'phone_number.required' => 'Nomor telepon harus diisi',
+            'phone_number.min' => 'Nomor telepon minimal 10 digit',
+            'phone_number.max' => 'Nomor telepon maksimal 15 digit',
+            'phone_number.regex' => 'Nomor telepon harus berupa angka',
             'phone_number.unique' => 'Nomor telepon sudah digunakan',
             'photo.required' => 'Foto profil harus diisi',
             'photo.image' => 'File harus berupa gambar',

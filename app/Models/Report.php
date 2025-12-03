@@ -18,11 +18,11 @@ class Report extends Model
         'image',
         'address',
         'category',
-        'status' // TAMBAHKAN INI
+        'status'
     ];
 
     protected $attributes = [
-        'status' => 'menunggu' // Default value
+        'status' => 'menunggu'
     ];
 
     public function user()
@@ -35,13 +35,11 @@ class Report extends Model
         return $this->belongsTo(UserProfile::class);
     }
 
-    // Scope untuk laporan menunggu
     public function scopePending($query)
     {
         return $query->where('status', 'menunggu');
     }
 
-    // Scope untuk laporan selesai
     public function scopeCompleted($query)
     {
         return $query->where('status', 'selesai');

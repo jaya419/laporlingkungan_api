@@ -168,7 +168,7 @@
                     </div>
                     <input type="email" name="email" id="email" 
                            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent input-field"
-                           value="{{ old('email') }}" placeholder="admin@lingkunganbersih.id" required>
+                           value="{{ old('email') }}" placeholder="admin@lingkunganbersih.id">
                 </div>
                 @error('email')
                     <p class="text-red-500 text-xs mt-2 flex items-center">
@@ -187,7 +187,7 @@
                     </div>
                     <input type="password" name="password" id="password" 
                            class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent input-field"
-                           placeholder="Masukkan password" required>
+                           placeholder="Masukkan password">
                     <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
                         <i class="fas fa-eye password-toggle" id="togglePassword"></i>
                     </div>

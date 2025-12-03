@@ -22,7 +22,6 @@ class ReportController extends Controller
         return view('admin.reports.show', compact('report'));
     }
 
-    // METHOD UPDATE STATUS - DIPERBARUI DENGAN STATUS YANG LENGKAP
     public function updateStatus(Request $request, $id)
     {
         $report = Report::findOrFail($id);
@@ -43,7 +42,6 @@ class ReportController extends Controller
         try {
             $report = Report::findOrFail($id);
             
-            // Delete image if exists
             if ($report->image) {
                 \Storage::disk('public')->delete($report->image);
             }
@@ -57,7 +55,6 @@ class ReportController extends Controller
         }
     }
 
-    // METHOD TAMBAHAN UNTUK API (jika diperlukan)
     public function apiUpdateStatus(Request $request, $id)
     {
         try {

@@ -31,8 +31,6 @@ class DashboardController extends Controller
     {
         $activities = [];
         $twentyFourHoursAgo = Carbon::now()->subDay();
-
-        // 1. Ambil 1 user terbaru
         $latestUser = User::where('created_at', '>=', $twentyFourHoursAgo)
             ->orderBy('created_at', 'desc')
             ->first();
@@ -48,7 +46,6 @@ class DashboardController extends Controller
             ];
         }
 
-        // 2. Ambil 1 report terbaru
         $latestReport = Report::with('user')
             ->where('created_at', '>=', $twentyFourHoursAgo)
             ->orderBy('created_at', 'desc')
@@ -65,7 +62,6 @@ class DashboardController extends Controller
             ];
         }
 
-        // 3. Ambil 1 profile completion terbaru
         $latestProfile = UserProfile::with('user')
             ->where('created_at', '>=', $twentyFourHoursAgo)
             ->orderBy('created_at', 'desc')
@@ -82,7 +78,6 @@ class DashboardController extends Controller
             ];
         }
 
-        // 4. Jika masih kurang dari 3, tambahkan dari profile updates
         if (count($activities) < 3) {
             $latestProfileUpdate = UserProfile::with('user')
                 ->where('updated_at', '>=', $twentyFourHoursAgo)
@@ -91,7 +86,6 @@ class DashboardController extends Controller
                 ->first();
 
             if ($latestProfileUpdate && count($activities) < 3) {
-                // Cek apakah sudah ada profile dari user yang sama
                 $existingProfile = collect($activities)->first(function($activity) use ($latestProfileUpdate) {
                     return $activity['type'] === 'profile_completed' && 
                            str_contains($activity['description'], $latestProfileUpdate->user->name);
@@ -110,9 +104,7 @@ class DashboardController extends Controller
             }
         }
 
-        // 5. Jika masih kurang dari 3, tambahkan aktivitas kedua dari masing-masing jenis
         if (count($activities) < 3) {
-            // Cari report kedua terbaru
             $secondReport = Report::with('user')
                 ->where('created_at', '>=', $twentyFourHoursAgo)
                 ->where('id', '!=', $latestReport?->id)
@@ -132,7 +124,6 @@ class DashboardController extends Controller
         }
 
         if (count($activities) < 3) {
-            // Cari user kedua terbaru
             $secondUser = User::where('created_at', '>=', $twentyFourHoursAgo)
                 ->where('id', '!=', $latestUser?->id)
                 ->orderBy('created_at', 'desc')
@@ -150,12 +141,9 @@ class DashboardController extends Controller
             }
         }
 
-        // Urutkan berdasarkan waktu terbaru
         usort($activities, function($a, $b) {
             return $b['time'] <=> $a['time'];
         });
-
-        // Pastikan hanya 3 aktivitas
         return array_slice($activities, 0, 3);
     }
 }

@@ -9,9 +9,6 @@ use Illuminate\Support\Facades\Validator;
 
 class UserController extends Controller
 {
-    // ======================================================
-    // 🔹 DELETE ACCOUNT
-    // ======================================================
     public function deleteAccount(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -26,11 +23,7 @@ class UserController extends Controller
         }
 
         $user = $request->user();
-        
-        // Hapus token user
         $user->tokens()->delete();
-        
-        // Hapus user
         $user->delete();
 
         return response()->json([
@@ -38,10 +31,7 @@ class UserController extends Controller
             'message' => 'Akun berhasil dihapus'
         ]);
     }
-
-    // ======================================================
-    // 🔹 GET USER DATA
-    // ======================================================
+   
     public function getUserData(Request $request)
     {
         $user = $request->user();
@@ -54,9 +44,6 @@ class UserController extends Controller
         ]);
     }
 
-    // ======================================================
-    // 🔹 PROFILE (sama dengan getUserData)
-    // ======================================================
     public function profile(Request $request)
     {
         $user = $request->user();
@@ -69,7 +56,7 @@ class UserController extends Controller
         ]);
     }
 
-        public function deleteUserByEmail(Request $request)
+    public function deleteUserByEmail(Request $request)
     {
         try {
             $validator = Validator::make($request->all(), [
@@ -84,8 +71,6 @@ class UserController extends Controller
             }
 
             $email = $request->email;
-            
-            // Cari user berdasarkan email
             $user = User::where('email', $email)->first();
 
             if (!$user) {
@@ -95,22 +80,16 @@ class UserController extends Controller
                 ], 404);
             }
 
-            // Hapus semua data terkait user
             \DB::transaction(function () use ($user) {
-                // Hapus profile jika ada
                 if ($user->profile) {
                     $user->profile->delete();
                 }
 
-                // Hapus reports jika ada
                 if ($user->reports) {
                     $user->reports()->delete();
                 }
 
-                // Hapus token sanctum
                 $user->tokens()->delete();
-
-                // Hapus user
                 $user->delete();
             });
 

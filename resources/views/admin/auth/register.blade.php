@@ -165,7 +165,7 @@
                     </div>
                     <input type="text" name="name" id="name" 
                            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent input-field"
-                           value="{{ old('name') }}" placeholder="Masukkan nama lengkap" required>
+                           value="{{ old('name') }}" placeholder="Masukkan nama lengkap">
                 </div>
             </div>
 
@@ -179,7 +179,7 @@
                     </div>
                     <input type="email" name="email" id="email" 
                            class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent input-field"
-                           value="{{ old('email') }}" placeholder="admin@lingkunganbersih.id" required>
+                           value="{{ old('email') }}" placeholder="admin@lingkunganbersih.id">
                 </div>
             </div>
 
@@ -193,7 +193,7 @@
                     </div>
                     <input type="password" name="password" id="password" 
                            class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent input-field"
-                           placeholder="Buat password yang kuat" required>
+                           placeholder="Buat password yang kuat">
                     <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
                         <i class="fas fa-eye password-toggle" id="togglePassword"></i>
                     </div>
@@ -214,7 +214,7 @@
                     </div>
                     <input type="password" name="password_confirmation" id="password_confirmation" 
                            class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent input-field"
-                           placeholder="Ulangi password Anda" required>
+                           placeholder="Ulangi password Anda">
                     <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
                         <i class="fas fa-eye password-toggle" id="togglePasswordConfirmation"></i>
                     </div>

@@ -9,7 +9,6 @@ return new class extends Migration
 {
     public function up()
     {
-        // 1. Buat tabel reports
         Schema::create('reports', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
@@ -24,9 +23,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // 2. Update data existing (jika ada) - ini akan berjalan setelah tabel dibuat
-        // Note: Ini diasumsikan bahwa data reports sudah ada di tabel lama
-        // Jika ini adalah migrasi baru, bagian ini bisa dihapus
         DB::statement('
             UPDATE reports r 
             JOIN user_profiles up ON r.user_id = up.user_id 
@@ -34,7 +30,6 @@ return new class extends Migration
             WHERE r.user_profile_id IS NULL
         ');
 
-        // 3. Hapus reports yang tidak memiliki user_profile (orphaned data)
         DB::table('reports')->whereNull('user_profile_id')->delete();
     }
 

@@ -9,10 +9,7 @@ use Illuminate\Support\Facades\Validator;
 
 class ReportController extends Controller
 {
-    /**
-     * Get reports for authenticated user
-     */
-   public function index(Request $request)
+    public function index(Request $request)
     {
         try {
             $reports = Report::where('user_id', $request->user()->id)
@@ -47,12 +44,8 @@ class ReportController extends Controller
     }
 
 
-    /**
-     * Create new report with Palu city validation
-     */
- public function store(Request $request)
+    public function store(Request $request)
     {
-        // ✅ Cek apakah user sudah melengkapi profil
         $profile = \App\Models\UserProfile::where('user_id', $request->user()->id)->first();
 
         if (!$profile) {
@@ -79,15 +72,11 @@ class ReportController extends Controller
             ], 422);
         }
 
-        // 🔥 VALIDASI LOKASI KOTA PALU YANG LEBIH KETAT
         $location = $request->location;
         $address = $request->address;
-        
-        // Validasi 1: Cek teks alamat mengandung "Palu"
         $isPaluText = stripos($address, 'palu') !== false || 
                       stripos($location, 'palu') !== false;
 
-        // Validasi 2: Cek koordinat berada dalam batas Kota Palu
         $isPaluCoordinate = false;
         $coordinates = explode(',', $location);
         if (count($coordinates) == 2) {
@@ -99,7 +88,6 @@ class ReportController extends Controller
             }
         }
 
-        // 🔥 HARUS MEMENUHI KEDUA VALIDASI
         if (!$isPaluText || !$isPaluCoordinate) {
             \Log::warning('Attempt to create report outside Palu', [
                 'user_id' => $request->user()->id,
@@ -139,21 +127,15 @@ class ReportController extends Controller
         ], 201);
     }
 
-    /**
-     * Check if coordinates are within Palu city boundaries
-     */
-private function isCoordinateInPalu(float $latitude, float $longitude): bool
+    private function isCoordinateInPalu(float $latitude, float $longitude): bool
     {
-        // 🔥 BATAS WILAYAH KOTA PALU YANG LEBIH AKURAT
-        // Berdasarkan koordinat administratif Kota Palu
         $paluBoundaries = [
-            'min_lat' => -1.0,    // Batas paling selatan
-            'max_lat' => -0.7,    // Batas paling utara
-            'min_lng' => 119.7,   // Batas paling barat  
-            'max_lng' => 120.0,   // Batas paling timur
+            'min_lat' => -1.0,
+            'max_lat' => -0.7,
+            'min_lng' => 119.7,  
+            'max_lng' => 120.0,
         ];
-        
-        // Validasi 1: Cek koordinat berada dalam batas Kota Palu
+
         $isInBoundary = $latitude >= $paluBoundaries['min_lat'] && 
                        $latitude <= $paluBoundaries['max_lat'] && 
                        $longitude >= $paluBoundaries['min_lng'] && 
@@ -167,25 +149,17 @@ private function isCoordinateInPalu(float $latitude, float $longitude): bool
             ]);
             return false;
         }
-        
-        // 🔥 VALIDASI 2: CEK JARAK DARI PUSAT KOTA (Radius ~15km)
+
         $paluCenterLat = -0.894583;
         $paluCenterLng = 119.874722;
-        
-        // Hitung jarak menggunakan Haversine formula (dalam km)
-        $earthRadius = 6371; // Radius bumi dalam km
-        
+        $earthRadius = 6371; 
         $latDiff = deg2rad($latitude - $paluCenterLat);
         $lngDiff = deg2rad($longitude - $paluCenterLng);
-        
         $a = sin($latDiff / 2) * sin($latDiff / 2) + 
              cos(deg2rad($paluCenterLat)) * cos(deg2rad($latitude)) * 
-             sin($lngDiff / 2) * sin($lngDiff / 2);
-        
+             sin($lngDiff / 2) * sin($lngDiff / 2);        
         $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
         $distance = $earthRadius * $c;
-        
-        // Radius maksimal 15km dari pusat kota
         $maxDistance = 15;
         
         $isWithinDistance = $distance <= $maxDistance;
@@ -202,10 +176,7 @@ private function isCoordinateInPalu(float $latitude, float $longitude): bool
         return $isWithinDistance;
     }
 
-    /**
-     * Delete report
-     */
-   public function destroy($id, Request $request)
+    public function destroy($id, Request $request)
     {
         try {
             $report = Report::where('id', $id)
@@ -219,7 +190,6 @@ private function isCoordinateInPalu(float $latitude, float $longitude): bool
                 ], 404);
             }
 
-            // Delete image if exists
             if ($report->image) {
                 \Storage::disk('public')->delete($report->image);
             }
@@ -239,10 +209,7 @@ private function isCoordinateInPalu(float $latitude, float $longitude): bool
         }
     }
 
-    /**
-     * Get recent reports (untuk home page)
-     */
-public function getRecentReports(Request $request)
+    public function getRecentReports(Request $request)
     {
         try {
             $reports = Report::where('user_id', $request->user()->id)
@@ -275,13 +242,9 @@ public function getRecentReports(Request $request)
         }
     }
 
-    /**
-     * Get all reports (untuk admin)
-     */
     public function getAllReports(Request $request)
     {
         try {
-            // Cek jika user adalah admin
             if (!$request->user()->is_admin) {
                 return response()->json([
                     'success' => false,
@@ -322,13 +285,9 @@ public function getRecentReports(Request $request)
         }
     }
 
-    /**
-     * Update report status
-     */
     public function updateStatus(Request $request, $id)
     {
         try {
-            // Cek jika user adalah admin
             if (!$request->user()->is_admin) {
                 return response()->json([
                     'success' => false,
@@ -374,10 +333,7 @@ public function getRecentReports(Request $request)
             ], 500);
         }
     }
-
-    /**
-     * Get reports by status (untuk filtering)
-     */
+    
     public function getReportsByStatus(Request $request, $status)
     {
         try {
