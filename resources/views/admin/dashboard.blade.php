@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Dashboard')
+@section('title', 'Beranda')
 
 @section('content')
 <div class="space-y-6">
@@ -11,7 +11,7 @@
         
         <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between">
             <div class="mb-3 md:mb-0">
-                <h1 class="text-xl font-bold mb-2">Selamat Datang di Dashboard</h1>
+                <h1 class="text-xl font-bold mb-2">Selamat Datang di Beranda</h1>
                 <p class="text-blue-100/90">Kelola dan pantau aktivitas sistem dengan mudah</p>
             </div>
             <div>

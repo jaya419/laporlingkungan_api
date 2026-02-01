@@ -53,7 +53,7 @@
                     <a href="{{ route('admin.valid-niks.create') }}" 
                        class="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-xs font-medium transition-all duration-200 shadow hover:shadow-md flex items-center space-x-1.5">
                         <i class="fas fa-plus text-xs"></i>
-                        <span class="text-xs">Tambah NIK</span>
+                        <span class="text-xs">Tambah data penduduk</span>
                     </a>
                 </div>
             </div>
@@ -205,7 +205,7 @@
                                                 
                                                 <form action="{{ route('admin.valid-niks.destroy', $nik->id) }}" 
                                                       method="POST" class="d-inline"
-                                                      onsubmit="return confirm('Hapus NIK ini?')">
+                                                      onsubmit="return confirmDeleteSingle(event)">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" 
@@ -281,7 +281,7 @@
 
         <!-- Modal panel -->
         <div class="inline-block align-bottom bg-white rounded-xl shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-            <div class="bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-t-xl p-4">
+            <div class="bg-green-500 text-white rounded-t-xl p-4">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-semibold flex items-center space-x-2">
                         <i class="fas fa-cloud-upload-alt"></i>
@@ -377,7 +377,7 @@
 
         <!-- Modal panel -->
         <div class="inline-block align-bottom bg-white rounded-xl shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full">
-            <div class="bg-gradient-to-r from-red-500 to-pink-600 text-white rounded-t-xl p-4">
+            <div class="bg-red-500 text-white rounded-t-xl p-4">
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-semibold flex items-center space-x-2">
                         <i class="fas fa-exclamation-triangle"></i>
@@ -402,7 +402,7 @@
                 
                 <div class="mb-6">
                     <label class="block text-sm font-medium text-gray-700 mb-2">
-                        <i class="fas fa-keyboard mr-2"></i>Ketik "HAPUS SEMUA" untuk konfirmasi
+                        <i class="fas fa-keyboard mr-2"></i>Ketik "Hapus Semua" untuk konfirmasi
                     </label>
                     <input type="text" 
                            id="confirmationInput"
@@ -546,11 +546,6 @@
     }
     
     /* Progress bar animation */
-    @keyframes progressBar {
-        0% { width: 0%; }
-        100% { width: var(--progress); }
-    }
-    
     #progressBar {
         transition: width 0.3s ease;
     }
@@ -570,6 +565,52 @@
     #submitUploadBtn:disabled:hover {
         transform: none !important;
         box-shadow: none !important;
+    }
+    
+    /* Custom SweetAlert2 styles */
+    .swal2-popup {
+        font-size: 0.875rem !important;
+        border-radius: 0.75rem !important;
+        padding: 1.5rem !important;
+        width: auto !important;
+        max-width: 400px !important;
+    }
+    
+    .swal2-title {
+        font-size: 1.125rem !important;
+        font-weight: 600 !important;
+        margin-bottom: 0.75rem !important;
+    }
+    
+    .swal2-html-container {
+        font-size: 0.875rem !important;
+        margin-top: 0 !important;
+        margin-bottom: 1rem !important;
+    }
+    
+    .swal2-actions {
+        margin-top: 1rem !important;
+    }
+    
+    .swal2-confirm,
+    .swal2-cancel {
+        font-size: 0.875rem !important;
+        padding: 0.5rem 1rem !important;
+        border-radius: 0.5rem !important;
+    }
+    
+    .swal2-icon {
+        width: 3rem !important;
+        height: 3rem !important;
+        margin: 0.5rem auto 1rem !important;
+    }
+    
+    .swal2-icon .swal2-icon-content {
+        font-size: 1.5rem !important;
+    }
+    
+    .swal2-show {
+        animation: swal2-show 0.3s !important;
     }
 </style>
 
@@ -739,110 +780,173 @@
         }
     }
     
-    // Process delete all
-    async function processDeleteAll() {
-        const input = document.getElementById('confirmationInput');
+    // Single delete confirmation
+    function confirmDeleteSingle(event) {
+        event.preventDefault();
+        const form = event.target.closest('form');
         
-        if (!input || input.value.trim().toUpperCase() !== 'HAPUS SEMUA') {
-            Swal.fire({
-                icon: 'error',
-                title: 'Kesalahan',
-                text: 'Silakan ketik "HAPUS SEMUA" untuk konfirmasi!',
-            });
-            return;
-        }
-        
-        // Konfirmasi ulang dengan SweetAlert
-        const confirmResult = await Swal.fire({
-            title: 'Yakin ingin menghapus semua data?',
-            text: `Akan menghapus {{ $niks->total() }} data NIK secara permanen!`,
+        Swal.fire({
+            title: 'Hapus NIK?',
+            text: "Data NIK ini akan dihapus secara permanen",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Ya, Hapus Semua!',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Ya, Hapus!',
             cancelButtonText: 'Batal',
-            reverseButtons: true
-        });
-        
-        if (!confirmResult.isConfirmed) {
-            return;
-        }
-        
-        // Show loading
-        Swal.fire({
-            title: 'Menghapus...',
-            text: 'Sedang menghapus semua data NIK',
-            allowOutsideClick: false,
-            showConfirmButton: false,
-            didOpen: () => {
-                Swal.showLoading();
+            reverseButtons: true,
+            customClass: {
+                popup: 'swal2-popup',
+                title: 'swal2-title',
+                htmlContainer: 'swal2-html-container',
+                confirmButton: 'swal2-confirm',
+                cancelButton: 'swal2-cancel'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
             }
         });
+    }
+    
+// Process delete all
+async function processDeleteAll() {
+    const input = document.getElementById('confirmationInput');
+    
+    if (!input || input.value.trim().toUpperCase() !== 'HAPUS SEMUA') {
+        Swal.fire({
+            icon: 'error',
+            title: 'Kesalahan',
+            text: 'Silakan ketik "HAPUS SEMUA" untuk konfirmasi!',
+            customClass: {
+                popup: 'swal2-popup',
+                title: 'swal2-title',
+                htmlContainer: 'swal2-html-container',
+                confirmButton: 'swal2-confirm'
+            }
+        });
+        return;
+    }
+    
+    // Konfirmasi ulang dengan SweetAlert yang lebih kecil
+    const confirmResult = await Swal.fire({
+        title: 'Yakin ingin menghapus semua data?',
+        html: `Akan menghapus <strong>{{ $niks->total() }} data NIK</strong> secara permanen!<br><br>
+               <small class="text-red-600">Semua akun yang menggunakan NIK ini juga akan dihapus!</small>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Ya, Hapus Semua!',
+        cancelButtonText: 'Batal',
+        reverseButtons: true,
+        customClass: {
+            popup: 'swal2-popup',
+            title: 'swal2-title',
+            htmlContainer: 'swal2-html-container',
+            confirmButton: 'swal2-confirm',
+            cancelButton: 'swal2-cancel'
+        }
+    });
+    
+    if (!confirmResult.isConfirmed) {
+        return;
+    }
+    
+    // Show loading dengan ukuran lebih kecil
+    Swal.fire({
+        title: 'Menghapus...',
+        text: 'Sedang menghapus semua data NIK dan akun terkait',
+        allowOutsideClick: false,
+        showConfirmButton: false,
+        customClass: {
+            popup: 'swal2-popup',
+            title: 'swal2-title',
+            htmlContainer: 'swal2-html-container'
+        },
+        didOpen: () => {
+            Swal.showLoading();
+        }
+    });
+    
+    try {
+        // Get CSRF token
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
         
-        try {
-            // Get CSRF token
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            
-            // Create FormData
-            const formData = new FormData();
-            formData.append('confirmation', 'HAPUS SEMUA');
-            formData.append('_token', csrfToken);
-            
-            // Send POST request
-            const response = await fetch("{{ route('admin.valid-niks.delete-all') }}", {
-                method: 'POST',
-                headers: {
-                    'X-CSRF-TOKEN': csrfToken,
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: formData
+        // PERBAIKAN: Gunakan FormData untuk mengirim data
+        const formData = new FormData();
+        formData.append('confirmation', 'HAPUS SEMUA');
+        formData.append('_token', csrfToken);
+        formData.append('delete_related_accounts', 'true'); // Flag untuk hapus akun terkait
+        
+        // Send POST request dengan FormData
+        const response = await fetch("{{ route('admin.valid-niks.delete-all') }}", {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData // PERBAIKAN: Gunakan FormData, bukan JSON
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                html: data.message + `<br><br><small>${data.related_accounts || ''}</small>`,
+                timer: 3000,
+                showConfirmButton: false,
+                customClass: {
+                    popup: 'swal2-popup',
+                    title: 'swal2-title',
+                    htmlContainer: 'swal2-html-container'
+                }
+            }).then(() => {
+                window.location.reload();
             });
-            
-            const data = await response.json();
-            
-            if (data.success) {
+        } else {
+            if (data.message.includes('tidak ada data') || data.count === 0) {
                 Swal.fire({
-                    icon: 'success',
-                    title: 'Berhasil!',
+                    icon: 'info',
+                    title: 'Informasi',
                     text: data.message,
-                    timer: 3000,
-                    showConfirmButton: false
+                    confirmButtonText: 'OK',
+                    customClass: {
+                        popup: 'swal2-popup',
+                        title: 'swal2-title',
+                        htmlContainer: 'swal2-html-container',
+                        confirmButton: 'swal2-confirm'
+                    }
                 }).then(() => {
-                    // Redirect atau reload halaman
                     window.location.reload();
                 });
             } else {
-                // Jika data sudah kosong
-                if (data.message.includes('tidak ada data') || data.count === 0) {
-                    Swal.fire({
-                        icon: 'info',
-                        title: 'Informasi',
-                        text: data.message,
-                        confirmButtonText: 'OK'
-                    }).then(() => {
-                        window.location.reload();
-                    });
-                } else {
-                    throw new Error(data.message);
-                }
+                throw new Error(data.message);
             }
-            
-        } catch (error) {
-            console.error('Delete All Error:', error);
-            
-            Swal.fire({
-                icon: 'error',
-                title: 'Gagal!',
-                html: error.message || 'Terjadi kesalahan saat menghapus data<br><br><small>Lihat console untuk detail.</small>',
-                confirmButtonText: 'OK'
-            });
-        } finally {
-            // Close modal
-            closeDeleteConfirmationModal();
         }
+        
+    } catch (error) {
+        console.error('Delete All Error:', error);
+        
+        Swal.fire({
+            icon: 'error',
+            title: 'Gagal!',
+            html: error.message || 'Terjadi kesalahan saat menghapus data',
+            confirmButtonText: 'OK',
+            customClass: {
+                popup: 'swal2-popup',
+                title: 'swal2-title',
+                htmlContainer: 'swal2-html-container',
+                confirmButton: 'swal2-confirm'
+            }
+        });
+    } finally {
+        closeDeleteConfirmationModal();
     }
+}
     
     // Initialize when DOM is loaded
     document.addEventListener('DOMContentLoaded', function() {

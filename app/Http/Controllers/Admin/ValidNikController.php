@@ -124,14 +124,49 @@ class ValidNikController extends Controller
     public function destroy($id)
     {
         try {
+            \DB::beginTransaction();
+            
             $nik = ValidNik::findOrFail($id);
-            $nik->delete();
+            $nikValue = $nik->nik;
+            $relatedProfiles = \App\Models\UserProfile::where('nik', $nikValue)->get();
+            $relatedAccountsCount = $relatedProfiles->count();
+            
+            foreach ($relatedProfiles as $profile) {
+                $user = $profile->user;
+                if ($user) {            
+                    if ($profile->photo) {
+                        \Storage::disk('public')->delete($profile->photo);
+                    }
+       
+                    $user->reports()->delete();     
+                    $profile->delete();
+                    $user->delete();
+                }
+            }
+            
+            $nik->delete();            
+            \DB::commit();
+            
+            $message = 'NIK berhasil dihapus';
+            if ($relatedAccountsCount > 0) {
+                $message .= " dan {$relatedAccountsCount} akun terkait juga dihapus";
+            }
 
             return redirect()->route('admin.valid-niks.index')
-                ->with('success', 'NIK berhasil dihapus');
+                ->with('success', $message);
+                
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            \DB::rollBack();
             return redirect()->route('admin.valid-niks.index')
                 ->with('error', 'Data NIK tidak ditemukan');
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            \Log::error('Gagal menghapus NIK:', [
+                'error' => $e->getMessage(),
+                'nik_id' => $id
+            ]);
+            return redirect()->route('admin.valid-niks.index')
+                ->with('error', 'Gagal menghapus NIK: ' . $e->getMessage());
         }
     }
 
@@ -212,79 +247,130 @@ class ValidNikController extends Controller
     }
 
 
-    public function deleteAll(Request $request)
-    {
-        \Log::info('Delete All Request Received:', [
-            'method' => $request->method(),
-            'ajax' => $request->ajax(),
-            'has_confirmation' => $request->has('confirmation'),
-            'admin_id' => auth()->guard('admin')->check() ? auth()->guard('admin')->id() : null
-        ]);
+public function deleteAll(Request $request)
+{
+    \Log::info('Delete All Request Received:', [
+        'method' => $request->method(),
+        'ajax' => $request->ajax(),
+        'has_confirmation' => $request->has('confirmation'),
+        'delete_related_accounts' => $request->has('delete_related_accounts'),
+        'admin_id' => auth()->guard('admin')->check() ? auth()->guard('admin')->id() : null
+    ]);
+    
+    if (!auth()->guard('admin')->check()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Sesi telah berakhir. Silakan login kembali.',
+            'redirect' => route('admin.login')
+        ], 401);
+    }
+    
+    if (!\Schema::hasTable('valid_niks')) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Tabel valid_niks tidak ditemukan di database.'
+        ], 500);
+    }
+    
+    // Validasi konfirmasi
+    if (!$request->has('confirmation') || strtoupper($request->confirmation) !== 'HAPUS SEMUA') {
+        return response()->json([
+            'success' => false,
+            'message' => 'Konfirmasi tidak valid. Silakan ketik "HAPUS SEMUA".'
+        ], 422);
+    }
+    
+    try {
+        // Hitung jumlah data NIK sebelum dihapus
+        $nikCount = ValidNik::count();
+        $relatedAccountsCount = 0;
         
-        if (!auth()->guard('admin')->check()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Sesi telah berakhir. Silakan login kembali.',
-                'redirect' => route('admin.login')
-            ], 401);
-        }
-        
-        if (!\Schema::hasTable('valid_niks')) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Tabel valid_niks tidak ditemukan di database.'
-            ], 500);
-        }
-        
-        $validator = Validator::make($request->all(), [
-            'confirmation' => 'required|in:HAPUS SEMUA'
-        ]);
-        
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Konfirmasi tidak valid. Silakan ketik "HAPUS SEMUA".'
-            ], 422);
-        }
-        
-        try {
-            $count = ValidNik::count();
-            
-            if ($count === 0) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Tidak ada data NIK untuk dihapus.',
-                    'count' => 0
-                ], 200);
-            }
-            
-            ValidNik::truncate();        
-            \Log::info('Semua data NIK berhasil dihapus:', [
-                'deleted_count' => $count,
-                'admin_id' => auth()->guard('admin')->id(),
-                'admin_name' => auth()->guard('admin')->user()->name,
-                'timestamp' => now()
-            ]);
-            
+        if ($nikCount === 0) {
             return response()->json([
                 'success' => true,
-                'message' => "Semua data NIK ({$count} data) berhasil dihapus.",
-                'count' => $count
+                'message' => 'Tidak ada data NIK untuk dihapus.',
+                'count' => 0
             ], 200);
-            
-        } catch (\Exception $e) {
-            \Log::error('Gagal menghapus semua data NIK:', [
-                'error' => $e->getMessage(),
-                'admin_id' => auth()->guard('admin')->id(),
-                'timestamp' => now()
-            ]);
-            
-            return response()->json([
-                'success' => false,
-                'message' => 'Gagal menghapus semua data: ' . $e->getMessage()
-            ], 500);
         }
+        
+        // Jika diminta untuk menghapus akun terkait
+        if ($request->has('delete_related_accounts') && $request->delete_related_accounts === 'true') {
+            // Ambil semua NIK yang akan dihapus
+            $niks = ValidNik::pluck('nik')->toArray();
+            
+            // Cari semua user yang menggunakan NIK yang akan dihapus
+            $relatedProfiles = \App\Models\UserProfile::whereIn('nik', $niks)->get();
+            $relatedAccountsCount = $relatedProfiles->count();
+            
+            // Hapus semua user terkait
+            foreach ($relatedProfiles as $profile) {
+                $user = $profile->user;
+                if ($user) {
+                    // Hapus foto profil jika ada
+                    if ($profile->photo) {
+                        \Storage::disk('public')->delete($profile->photo);
+                    }
+                    
+                    // Hapus semua laporan yang dibuat user
+                    $user->reports()->delete();
+                    
+                    // Hapus profile
+                    $profile->delete();
+                    
+                    // Hapus user
+                    $user->delete();
+                }
+            }
+            
+            \Log::info('Akun terkait dihapus:', [
+                'related_accounts_count' => $relatedAccountsCount,
+                'niks_deleted' => count($niks)
+            ]);
+        }
+        
+        // Hapus semua data NIK (gunakan delete() bukan truncate() untuk konsistensi)
+        ValidNik::query()->delete();
+        
+        \Log::info('Semua data NIK berhasil dihapus:', [
+            'deleted_count' => $nikCount,
+            'related_accounts_deleted' => $relatedAccountsCount,
+            'admin_id' => auth()->guard('admin')->id(),
+            'admin_name' => auth()->guard('admin')->user()->name,
+            'timestamp' => now()
+        ]);
+        
+        // Reset auto increment jika menggunakan MySQL
+        if (\DB::connection()->getDriverName() === 'mysql') {
+            \DB::statement('ALTER TABLE valid_niks AUTO_INCREMENT = 1');
+        }
+        
+        $message = "Semua data NIK ({$nikCount} data) berhasil dihapus.";
+        if ($relatedAccountsCount > 0) {
+            $message .= " {$relatedAccountsCount} akun terkait juga telah dihapus.";
+        }
+        
+        return response()->json([
+            'success' => true,
+            'message' => $message,
+            'count' => $nikCount,
+            'related_accounts' => $relatedAccountsCount > 0 ? 
+                "{$relatedAccountsCount} akun terkait telah dihapus." : ""
+        ], 200);
+        
+    } catch (\Exception $e) {
+        \Log::error('Gagal menghapus semua data NIK:', [
+            'error' => $e->getMessage(),
+            'trace' => $e->getTraceAsString(),
+            'admin_id' => auth()->guard('admin')->id(),
+            'timestamp' => now()
+        ]);
+        
+        return response()->json([
+            'success' => false,
+            'message' => 'Gagal menghapus semua data: ' . $e->getMessage()
+        ], 500);
     }
+}
 
     private function handleDeleteAllResponse(Request $request, bool $success, string $message, int $count = 0)
     {

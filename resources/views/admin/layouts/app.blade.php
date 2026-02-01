@@ -75,6 +75,38 @@
             to { opacity: 1; transform: translateY(0); }
         }
         
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            transform: scale(0.95);
+            opacity: 0;
+            transition: all 0.2s ease;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
         /* Status Indicator */
         .status-indicator {
             width: 6px;
@@ -201,6 +233,41 @@
             opacity: 0;
             visibility: hidden;
         }
+        
+        /* Button Styles */
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: #475569;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
     </style>
 </head>
 <body class="bg-gray-50 text-sm">
@@ -218,6 +285,46 @@
     <!-- Overlay Sidebar Mobile -->
     <div id="mobileOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 overlay-inactive transition-all duration-200"></div>
 
+    <!-- Modal Konfirmasi Logout -->
+    <div id="logoutModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="p-5">
+                <!-- Modal Header -->
+                <div class="flex items-center mb-4">
+                    <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center mr-3">
+                        <i class="fas fa-sign-out-alt text-red-600 text-sm"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-semibold text-gray-900">Konfirmasi Keluar</h3>
+                        <p class="text-xs text-gray-600 mt-0.5">Anda yakin ingin keluar dari sistem?</p>
+                    </div>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="mb-5">
+                    <div class="flex items-start p-3 bg-amber-50 rounded-lg border border-amber-100">
+                        <i class="fas fa-exclamation-triangle text-amber-500 text-sm mt-0.5 mr-2"></i>
+                        <p class="text-xs text-amber-800">Pastikan semua perubahan telah disimpan sebelum keluar dari sistem.</p>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="flex justify-end space-x-2">
+                    <button id="cancelLogout" class="btn-secondary px-4 py-2 text-sm">
+                        Batal
+                    </button>
+                    <form method="POST" action="{{ route('admin.logout') }}" id="logoutForm" class="inline">
+                        @csrf
+                        <button type="submit" class="btn-danger px-4 py-2 text-sm flex items-center">
+                            <i class="fas fa-sign-out-alt mr-1.5 text-xs"></i>
+                            Ya, Keluar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="flex min-h-screen">
         <!-- Sidebar Desktop -->
         <div id="desktopSidebar" class="sidebar-desktop gradient-bg text-white w-56 min-h-screen flex flex-col z-20 shadow-lg relative">
@@ -225,9 +332,10 @@
             <div class="p-4 flex items-center justify-between border-b border-blue-700 sidebar-brand relative">
                 <div class="flex items-center">
                     <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-sm">
-                        <i class="fas fa-cogs text-sm"></i>
+                        <!-- KODE BARU -->
+                        <img src="{{ asset('logo.jpg') }}" alt="Logo" class="w-8 h-8 rounded-lg object-cover shadow-sm bg-white/10">
                     </div>
-                    <h1 class="text-base font-bold ml-2.5 sidebar-brand-text">Panel Admin</h1>
+                    <h1 class="text-base font-bold ml-2.5 sidebar-brand-text">DLH KOTA PALU</h1>
                 </div>
                 <button id="collapseBtn" class="collapse-btn" title="Toggle Sidebar">
                     <i class="fas fa-bars"></i>
@@ -237,12 +345,12 @@
             <!-- Info Pengguna -->
             <div class="p-3 border-b border-blue-700 flex items-center user-info">
                 <div class="w-10 h-10 rounded-full user-avatar flex items-center justify-center shadow-sm">
-                    <i class="fas fa-user text-white text-sm"></i>
+                    <!-- KODE BARU -->
+                    <img src="{{ asset('logo.jpg') }}" alt="Admin" class="w-10 h-10 rounded-full object-cover border-2 border-blue-400/30 shadow-sm">
                 </div>
                 <div class="ml-2.5">
                     <p class="font-medium text-sm user-name">{{ Auth::guard('admin')->user()->name }}</p>
-                    <div class="flex items-center mt-0.5 user-status">
-                        <span class="status-indicator status-online"></span>
+                    <div class="flex items-center mt-0.5 user-status">                       
                         <p class="text-xs text-blue-200">Admin</p>
                     </div>
                 </div>
@@ -253,7 +361,7 @@
                 <a href="{{ route('admin.dashboard') }}" 
                    class="sidebar-link nav-link block py-2.5 px-3 rounded-lg flex items-center {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                     <i class="fas fa-tachometer-alt text-xs w-5 text-center nav-icon"></i>
-                    <span class="ml-2.5 font-medium text-sm sidebar-text">Dashboard</span>
+                    <span class="ml-2.5 font-medium text-sm sidebar-text">Beranda</span>
                 </a>
                 
                 <a href="{{ route('admin.reports.index') }}" 
@@ -277,7 +385,7 @@
             
             <!-- Footer Sidebar -->
             <div class="p-3 border-t border-blue-700 text-xs text-blue-300 sidebar-footer">
-                <p>© 2024 Panel Admin v2.0</p>
+                <p>© 2024 Dinas Lingkungan Hidup Kota Palu</p>
             </div>
         </div>
 
@@ -315,7 +423,7 @@
                    onclick="closeMobileMenu()"
                    class="sidebar-link block py-2.5 px-3 rounded-lg flex items-center {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                     <i class="fas fa-tachometer-alt text-xs w-5 text-center"></i>
-                    <span class="ml-2.5 font-medium text-sm">Dashboard</span>
+                    <span class="ml-2.5 font-medium text-sm">Beranda</span>
                 </a>
                 
                 <a href="{{ route('admin.reports.index') }}" 
@@ -360,7 +468,8 @@
                         <div class="relative">
                             <button id="userMenuButton" class="flex items-center space-x-1.5 focus:outline-none bg-gray-50 hover:bg-gray-100 rounded-lg py-1.5 px-2.5 transition-colors duration-150">
                                 <div class="w-7 h-7 rounded-full user-avatar flex items-center justify-center text-white shadow-xs">
-                                    <i class="fas fa-user text-xs"></i>
+                                    <!-- KODE BARU -->
+                                    <img src="{{ asset('logo.jpg') }}" alt="Admin" class="w-7 h-7 rounded-full object-cover">
                                 </div>
                                 <span class="hidden sm:block text-gray-700 font-medium text-sm">{{ Str::limit(Auth::guard('admin')->user()->name, 15) }}</span>
                                 <i class="fas fa-chevron-down text-gray-500 text-xs"></i>
@@ -368,12 +477,9 @@
                             
                             <!-- Menu Dropdown -->
                             <div id="userDropdown" class="absolute right-0 mt-1.5 w-40 bg-white rounded-lg dropdown-menu py-1.5 z-10 hidden">
-                                <form method="POST" action="{{ route('admin.logout') }}">
-                                    @csrf
-                                    <button type="submit" class="block w-full text-left px-3 py-2 text-xs text-red-600 hover:bg-gray-50 transition-colors duration-150 flex items-center">
-                                        <i class="fas fa-sign-out-alt text-xs mr-2"></i>Keluar
-                                    </button>
-                                </form>
+                                <button type="button" id="logoutButton" class="block w-full text-left px-3 py-2 text-xs text-red-600 hover:bg-gray-50 transition-colors duration-150 flex items-center">
+                                    <i class="fas fa-sign-out-alt text-xs mr-2"></i>Keluar
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -389,7 +495,7 @@
                             <li class="inline-flex items-center">
                                 <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center text-xs font-medium text-gray-700 hover:text-blue-600 transition-colors duration-150">
                                     <i class="fas fa-home text-xs mr-1.5"></i>
-                                    Dashboard
+                                    Beranda
                                 </a>
                             </li>
                             <li aria-current="page">
@@ -473,6 +579,9 @@
             const userDropdown = document.getElementById('userDropdown');
             const collapseBtn = document.getElementById('collapseBtn');
             const desktopSidebar = document.getElementById('desktopSidebar');
+            const logoutButton = document.getElementById('logoutButton');
+            const logoutModal = document.getElementById('logoutModal');
+            const cancelLogout = document.getElementById('cancelLogout');
             
             // Initialize states
             initializeStates();
@@ -492,6 +601,30 @@
                 userMenuButton.addEventListener('click', function(e) {
                     e.stopPropagation();
                     userDropdown.classList.toggle('hidden');
+                });
+            }
+            
+            // Event listeners untuk logout modal
+            if (logoutButton) {
+                logoutButton.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // Tutup dropdown user
+                    userDropdown.classList.add('hidden');
+                    // Tampilkan modal logout
+                    showLogoutModal();
+                });
+            }
+            
+            if (cancelLogout) {
+                cancelLogout.addEventListener('click', hideLogoutModal);
+            }
+            
+            // Tutup modal saat klik overlay
+            if (logoutModal) {
+                logoutModal.addEventListener('click', function(e) {
+                    if (e.target === logoutModal) {
+                        hideLogoutModal();
+                    }
                 });
             }
             
@@ -588,6 +721,24 @@
             localStorage.setItem('sidebarCollapsed', isSidebarCollapsed);
         }
         
+        // Show logout modal
+        function showLogoutModal() {
+            const logoutModal = document.getElementById('logoutModal');
+            if (logoutModal) {
+                logoutModal.classList.add('active');
+                document.body.style.overflow = 'hidden'; // Prevent scrolling
+            }
+        }
+        
+        // Hide logout modal
+        function hideLogoutModal() {
+            const logoutModal = document.getElementById('logoutModal');
+            if (logoutModal) {
+                logoutModal.classList.remove('active');
+                document.body.style.overflow = ''; // Restore scrolling
+            }
+        }
+        
         // Setup close events
         function setupCloseEvents() {
             const mobileClose = document.getElementById('mobileClose');
@@ -628,6 +779,12 @@
                 const userDropdown = document.getElementById('userDropdown');
                 if (userDropdown && !userDropdown.classList.contains('hidden')) {
                     userDropdown.classList.add('hidden');
+                }
+                
+                // Close logout modal
+                const logoutModal = document.getElementById('logoutModal');
+                if (logoutModal && logoutModal.classList.contains('active')) {
+                    hideLogoutModal();
                 }
             }
         }

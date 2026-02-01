@@ -80,24 +80,6 @@
                 transform: rotate(1turn);
             }
         }
-        .admin-icon {
-            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
-        }
-        .floating-icon {
-            animation: float 3s ease-in-out infinite;
-        }
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-        .pulse-dot {
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.2); opacity: 0.7; }
-            100% { transform: scale(1); opacity: 1; }
-        }
         .gradient-bg {
             background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
         }
@@ -116,12 +98,14 @@
     <!-- Login Form -->
     <div id="loginForm" class="form-container card p-8 w-full max-w-md border-t-4 border-primary-600">
         <div class="text-center mb-8">
-            <div class="w-20 h-20 admin-icon rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg floating-icon">
-                <i class="fas fa-cogs text-white text-2xl"></i>
-                <div class="absolute -top-1 -right-1 w-4 h-4 bg-yellow-400 rounded-full pulse-dot"></div>
+            <!-- Bagian Logo: Bulat, Statis (Tanpa Animasi) -->
+            <div class="relative w-24 h-24 mx-auto mb-6 rounded-full shadow-xl border-4 border-white overflow-hidden">
+                <img src="{{ asset('logo.jpg') }}" alt="Logo Login" class="w-full h-full object-cover">
             </div>
-            <h1 class="text-2xl font-bold text-gray-800 mb-2">Sistem Pelaporan Lingkungan</h1>
-            <p class="text-gray-600 text-sm">Login untuk mengakses panel admin</p>
+            <!-- Selesai Bagian Logo -->
+
+            <h1 class="text-2xl font-bold text-gray-800 mb-2">DINAS LINGKUNGAN HIDUP KOTA PALU</h1>
+            <p class="text-gray-600 text-sm">Sistem pelaporan sampah bagi masyarakat</p>
         </div>
         
         @if(session('error'))

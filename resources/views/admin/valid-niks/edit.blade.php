@@ -108,7 +108,7 @@
                         <button type="submit" 
                                 class="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-lg transition-all duration-200 font-medium shadow hover:shadow-md flex items-center space-x-1.5 text-sm group">
                             <i class="fas fa-save text-xs group-hover:rotate-12 transition-transform duration-200"></i>
-                            <span class="text-xs">Update NIK</span>
+                            <span class="text-xs">Update Data</span>
                         </button>
                     </div>
                 </div>
