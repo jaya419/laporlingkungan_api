@@ -3,7 +3,7 @@
 @section('title', 'Detail Laporan')
 
 @section('content')
-<div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden max-w-4xl mx-auto">
+<div class="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden max-w-7xl mx-auto">
     <!-- Header -->
     <div class="px-6 py-4 bg-gradient-to-r from-blue-500 to-indigo-600 text-white">
         <div class="flex items-center justify-between">
@@ -33,9 +33,9 @@
     </div>
 
     <div class="p-6">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
             <!-- Informasi Laporan -->
-            <div class="bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl p-4 border border-gray-200 shadow-sm">
+            <div class="xl:col-span-2 bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl p-4 border border-gray-200 shadow-sm">
                 <div class="flex items-center space-x-2 mb-4">
                     <div class="bg-blue-500 p-1.5 rounded-lg text-white">
                         <i class="fas fa-info-circle text-sm"></i>
@@ -43,21 +43,13 @@
                     <h4 class="text-base font-bold text-gray-800">Informasi Laporan</h4>
                 </div>
                 
-                <div class="space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
                         <label class="block text-xs font-semibold text-gray-700 mb-1">
                             <i class="fas fa-heading mr-1 text-blue-500 text-xs"></i>
                             Judul Laporan
                         </label>
                         <p class="text-gray-900 text-sm font-medium">{{ $report->title }}</p>
-                    </div>
-
-                    <div class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
-                        <label class="block text-xs font-semibold text-gray-700 mb-1">
-                            <i class="fas fa-align-left mr-1 text-blue-500 text-xs"></i>
-                            Deskripsi
-                        </label>
-                        <p class="text-gray-900 text-sm leading-relaxed">{{ $report->description }}</p>
                     </div>
 
                     <div class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
@@ -83,6 +75,14 @@
                         </span>
                     </div>
 
+                    <div class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm md:col-span-2">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">
+                            <i class="fas fa-align-left mr-1 text-blue-500 text-xs"></i>
+                            Deskripsi
+                        </label>
+                        <p class="text-gray-900 text-sm leading-relaxed">{{ $report->description }}</p>
+                    </div>
+
                     <div class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
                         <label class="block text-xs font-semibold text-gray-700 mb-1">
                             <i class="fas fa-map-marker-alt mr-1 text-blue-500 text-xs"></i>
@@ -99,7 +99,7 @@
                         <p class="text-gray-900 text-sm">{{ $report->address ?? 'Tidak tersedia' }}</p>
                     </div>
 
-                    <div class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
+                    <div class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm md:col-span-2">
                         <label class="block text-xs font-semibold text-gray-700 mb-1">
                             <i class="fas fa-clock mr-1 text-blue-500 text-xs"></i>
                             Waktu Dilaporkan

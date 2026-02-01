@@ -190,16 +190,6 @@
                 </span>
             </button>
         </form>
-
-     <br>
-            <div class="text-center">
-                <p class="text-gray-600 text-sm">
-                    Belum punya akun? 
-                    <a href="{{ route('admin.register') }}" class="text-primary-600 hover:text-primary-800 font-medium ml-1">
-                        Daftar di sini
-                    </a>
-                </p>
-            </div>
         </div>
     </div>
 

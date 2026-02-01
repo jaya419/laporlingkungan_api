@@ -123,7 +123,7 @@
         .burger-line {
             width: 20px;
             height: 2px;
-            background-color: white;
+            background-color: #1e3a8a; /* Warna biru gelap */
             margin: 4px 0;
             transition: all 0.3s ease;
         }
@@ -139,15 +139,16 @@
             transform: rotate(-45deg) translate(7px, -6px);
         }
         
-        /* Sidebar Collapse Effect */
+        /* Sidebar Collapse Effect - PERUBAHAN UTAMA DI SINI */
         .sidebar-collapsed {
-            width: 70px !important;
+            width: 64px !important; /* Lebar sidebar saat dikecilkan, cukup untuk ikon */
         }
         .sidebar-collapsed .sidebar-text {
             display: none !important;
         }
         .sidebar-collapsed .sidebar-brand {
             justify-content: center !important;
+            padding-right: 8px !important; /* Tambah padding kanan untuk memberi ruang pada tombol collapse */
         }
         .sidebar-collapsed .sidebar-brand-text {
             display: none !important;
@@ -195,33 +196,38 @@
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
         
-        /* Collapse Button */
+        /* Collapse Button - PERUBAHAN UTAMA DI SINI */
         .collapse-btn {
             position: absolute;
-            right: 10px;
+            right: -12px; /* Pindahkan tombol ke luar sidebar */
             top: 50%;
             transform: translateY(-50%);
-            background: transparent;
-            border: none;
-            width: 24px;
-            height: 24px;
+            background: #1e40af; /* Warna sama dengan sidebar */
+            border: 2px solid white; /* Tambah border putih untuk kontras */
+            width: 24px; /* Ukuran tombol */
+            height: 24px; /* Ukuran tombol */
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            z-index: 10;
+            z-index: 30; /* Z-index tinggi untuk memastikan tombol selalu di atas */
             transition: all 0.2s ease;
+            border-radius: 50%; /* Bentuk bulat */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* Tambah shadow */
         }
         .collapse-btn:hover {
-            opacity: 0.8;
+            opacity: 0.9;
+            background: #1e3a8a; /* Hover effect */
         }
         .collapse-btn i {
             color: white;
-            font-size: 16px;
+            font-size: 12px; /* Ukuran ikon yang lebih kecil */
             transition: all 0.3s ease;
         }
-        .sidebar-collapsed .collapse-btn i {
-            transform: rotate(180deg);
+        
+        /* Tambahkan padding khusus untuk sidebar yang dikecilkan */
+        .sidebar-collapsed .sidebar-brand {
+            padding-right: 8px !important; /* Pastikan ada ruang untuk tombol collapse */
         }
         
         /* Overlay untuk mobile menu */
@@ -705,17 +711,8 @@
             isSidebarCollapsed = !isSidebarCollapsed;
             desktopSidebar.classList.toggle('sidebar-collapsed');
             
-            // Update icon
-            const collapseIcon = document.querySelector('#collapseBtn i');
-            if (collapseIcon) {
-                if (isSidebarCollapsed) {
-                    collapseIcon.classList.remove('fa-bars');
-                    collapseIcon.classList.add('fa-chevron-right');
-                } else {
-                    collapseIcon.classList.remove('fa-chevron-right');
-                    collapseIcon.classList.add('fa-bars');
-                }
-            }
+            // Hapus perubahan ikon untuk menjaga ikon tetap sama
+            // Icon burger tetap sama tidak berubah saat sidebar dikecilkan/diperbesar
             
             // Save to localStorage
             localStorage.setItem('sidebarCollapsed', isSidebarCollapsed);
@@ -804,13 +801,6 @@
                     desktopSidebar.classList.add('sidebar-collapsed');
                     isSidebarCollapsed = true;
                     localStorage.setItem('sidebarCollapsed', 'true');
-                    
-                    // Update icon
-                    const collapseIcon = document.querySelector('#collapseBtn i');
-                    if (collapseIcon) {
-                        collapseIcon.classList.remove('fa-bars');
-                        collapseIcon.classList.add('fa-chevron-right');
-                    }
                 }
             }
         }
